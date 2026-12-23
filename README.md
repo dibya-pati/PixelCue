@@ -19,7 +19,7 @@ Google Pixel's **Now Playing** automatically identifies music playing around you
 
 ## Screenshots & UI
 
-![PixelCue Screens — App History, Lock Screen & Quick Tile, and Playback Engine](docs/images/pixelcue-screens.svg)
+![PixelCue Screens — App History, Lock Screen & Quick Tile, and Playback Engine](docs/images/pixelcue-screens.png)
 
 1. **App & Captured History**: Material You companion dashboard showing live listener/Amazon Music status pills, a **Pixel History** shortcut, the **Latest Now Playing** hero card with artwork, an inline **Quick Play / Test Bridge** bar, search, Favorites filtering, and play-count tracking backed by local SQLite.
 2. **Lock Screen & Quick Settings Tile**: Silent, zero-chime companion notification with album cover art and direct **`▶ Play Now`** / **`🔍 Search`** actions, paired with the **`PixelCue Play`** Quick Settings tile displaying the most recently detected song in its subtitle.
@@ -29,7 +29,7 @@ Google Pixel's **Now Playing** automatically identifies music playing around you
 
 ## How It Works (Once Now Playing Detects a Track)
 
-![PixelCue End-to-End Architecture](docs/images/pixelcue-workflow.svg)
+![PixelCue End-to-End Architecture](docs/images/pixelcue-workflow.png)
 
 1. **Ambient Detection (`NowPlayingListenerService`)**: Whenever Pixel Now Playing posts a recognition notification from `com.google.android.as` (Android System Intelligence), `com.google.intelligence.sense`, `com.google.android.apps.pixel.nowplaying`, or `com.kieronquinn.app.ambientmusicmod`, PixelCue filters out non-music channels (such as Live Caption, Smartspace, Clipboard, and database downloads) and parses the track metadata.
 2. **Smart Parsing & Deduplication (`NowPlayingParser` & `TrackRepository`)**: Extracts song title and artist across single-line (`"Song by Artist"`, `"Song • Artist"`, `"Song — Artist"`), two-line, and multi-track share formats while stripping URLs, hashtags, and generic prompts. Repeated detections of the same song within your configured cooldown window (default: `5 min`) are deduplicated.
@@ -99,29 +99,55 @@ Google Pixel's **Now Playing** automatically identifies music playing around you
 
 ## How to Use on Google Pixel
 
-### 1. One-Time Setup
-1. Install and sign into **Amazon Music** (`com.amazon.mp3`) on your Pixel.
-2. Open **PixelCue** and tap **Enable Notification Access** → toggle **PixelCue** ON.
-3. *(Optional, Android 13+)* Tap **Allow Instant Play Notifications** so PixelCue can post lock-screen **`▶ Play Now`** alerts whenever a song is detected nearby.
-4. *(Optional)* Swipe down twice on your Pixel Quick Settings shade, tap the edit pencil icon, and drag the **`PixelCue Play`** tile into your active tiles.
+![How to Use PixelCue](docs/images/how-to-use-guide.png)
+
+### Quick Reference Table
+
+| What You Want to Do | Where to Tap | What PixelCue Does |
+| :--- | :--- | :--- |
+| **Play a newly detected song** | **`▶ Play Now`** on notification *(or **Play on Amazon** in-app)* | Starts instant playback on Amazon Music *(or **`🔍 Search`** for results)* |
+| **Play the latest song from anywhere** | **`PixelCue Play`** Quick Settings tile | Launches playback for the most recent track in one tap |
+| **Play 1 past song from Pixel History** | **`↺ Pixel History`** → tap song → **Share → Play on Amazon Music** *(or Search icon)* | Plays immediately in Amazon Music with zero intermediate screens |
+| **Bulk-import Pixel History backlog** | **`↺ Pixel History`** → long-press songs → **Share → Play on Amazon Music** | Imports selected tracks into PixelCue and fetches art & ASINs |
+| **Test or play any track manually** | **Test or play any track...** bar inside **PixelCue** → **Play** | Runs the 3-tier Amazon Music playback engine right away |
+
+---
+
+### Step 1: 60-Second First-Time Setup
+
+1. Ensure **Amazon Music** (`com.amazon.mp3`) is installed and signed in on your Pixel.
+2. Ensure your Pixel's built-in **Now Playing** is enabled (*Settings → Sound & vibration → Now Playing → Identify songs playing nearby*).
+3. Open **PixelCue** → tap **Enable Notification Access** → toggle **PixelCue** **ON** (this unlocks both background Now Playing detection and direct `MediaSession` voice auto-play into Amazon Music).
+4. *(Recommended, Android 13+)* Tap **Allow Instant Play Notifications** inside PixelCue so a silent **`▶ Play Now`** button appears whenever a track is recognized.
+5. *(Optional)* Swipe down twice to open full Quick Settings → tap the **Edit (pencil)** icon → drag **`PixelCue Play`** into your active tiles.
 
 > [!TIP]
-> **Android 13–16 Restricted Settings**: If you sideloaded the APK via a browser or file manager instead of `adb install`, Android blocks Notification Access by default. Open **Settings → Apps → PixelCue → `⋮` (top right) → Allow restricted settings**, then return to PixelCue to toggle Notification Access ON.
+> **Android 13–16 Restricted Settings**: If you sideloaded the APK via a browser or Files instead of `adb install`, Android disables Notification Access by default. Open **Settings → Apps → PixelCue → `⋮` (top right) → Allow restricted settings**, then return to PixelCue to toggle Notification Access **ON**.
 
-### 2. Playing Newly Identified Ambient Songs
-Whenever Pixel Now Playing identifies a song nearby, you can play it on Amazon Music in 3 ways:
-- **Lock-Screen / Notification Shade**: Tap **`▶ Play Now`** on the silent PixelCue notification (or **`🔍 Search`** to view search results).
-- **Quick Settings Tile**: Pull down Quick Settings and tap **`PixelCue Play`**.
-- **Inside PixelCue**: Tap **Play on Amazon** on the **Latest Now Playing** hero card or any row in your captured history.
+### Step 2: Workflow A — Playing Newly Detected Songs Around You (Automatic)
 
-### 3. Playing or Bulk-Importing Existing Songs from Pixel's Now Playing History
-1. Tap the **Pixel History** chip at the top of PixelCue (or open **Settings → Sound & vibration → Now Playing → Now Playing history**).
-2. **Play a single past song**: Tap any song → **Share → Play on Amazon Music** (or tap the **Search** icon on a song and choose **Play on Amazon Music**) — playback starts immediately with zero intermediate UI.
-3. **Bulk-import past songs**: Long-press songs in Pixel Now Playing History to multi-select → **Share → Play on Amazon Music** — PixelCue imports all selected tracks into your local library and pre-caches their artwork and Amazon ASINs.
+Whenever music plays nearby and your Pixel identifies it, PixelCue silently captures the track in the background, fetches album artwork & Amazon ASINs, and updates your one-tap playback surfaces with zero popups:
 
-### 4. Testing & Customizing
-- **Test without waiting for ambient music**: Type `"Midnight City by M83"` into the inline **Quick Play / Test Bridge** bar and tap **Play** to test your Amazon Music playback pipeline immediately.
-- **Customize behavior**: Tap the **Settings (`⚙`)** icon in the top bar to switch between **Instant Auto-Play** and **Amazon Music Search**, toggle silent action notifications or artwork enrichment, and adjust the deduplication cooldown (**`1 min`**, **`5 min`**, **`15 min`**, or **`30 min`**).
+- **Lock Screen / Notification Shade**: Tap **`▶ Play Now`** on the silent PixelCue notification to start playing immediately (or tap **`🔍 Search`** to jump straight to search results).
+- **`PixelCue Play` Quick Settings Tile**: Pull down Quick Settings from anywhere and tap **`PixelCue Play`** (the tile subtitle always displays the latest recognized track).
+- **Inside the `PixelCue` App**: Tap **Play on Amazon** on the **Latest Now Playing** hero card or the play button on any track in **Recent Detections**.
+
+### Step 3: Workflow B — Playing or Bulk-Importing Existing Songs from Pixel's Now Playing History
+
+1. Open your Pixel's native history by tapping the **`↺ Pixel History`** chip inside PixelCue *(or via **Settings → Sound & vibration → Now Playing → Now Playing history**)*.
+2. **Play 1 past song immediately**: Tap any song → **Share → Play on Amazon Music** *(or tap the Search magnifying-glass icon on a track and select **Play on Amazon Music**)* — plays immediately in Amazon Music with zero intermediate screens.
+3. **Bulk-import your backlog**: Long-press songs in Pixel Now Playing History to multi-select as many tracks as you like → **Share → Play on Amazon Music** — imports every selected track into PixelCue and automatically fetches album art and Amazon ASINs in the background.
+
+### Step 4: Testing Instantly & Customizing Playback
+
+- **Test right away (no ambient music needed)**: Type any song (e.g., `Midnight City by M83` or `midnight city m83`) into the **Test or play any track...** bar in PixelCue and tap **Play**.
+- **Playback Modes & Cooldown**: Tap the **Settings (`⚙`)** icon in the top bar to switch between **Instant Auto-Play** (direct `MediaSession` voice playback + cached ASIN `?do=playfull` deep link) and **Amazon Music Search** (opens matching track search results inside Amazon Music), toggle **Instant "Play Now" Notification**, **Auto-dismiss on Play**, and **Auto-fetch Album Artwork**, or adjust the deduplication cooldown (**`1m`**, **`5m`**, **`15m`**, **`30m`**).
+
+### Troubleshooting
+
+- **Notification Access toggle is greyed out ("Restricted setting")**: Open **Settings → Apps → PixelCue → `⋮` → Allow restricted settings**, then re-open Notification Access and toggle **PixelCue** **ON**.
+- **Pixel shows songs on lock screen, but PixelCue doesn't log them**: Check **Settings → Apps → See all apps → Android System Intelligence → Notifications** and ensure **Recognized Music Notifications** is enabled.
+- **Amazon Music opens to home screen briefly when cold-started**: Normal on cold launch — PixelCue automatically polls up to 6 seconds for Amazon Music's `MediaSession` to initialize and begins playback as soon as startup completes.
 
 ---
 
